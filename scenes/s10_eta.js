@@ -7,12 +7,12 @@
 
   Deck.scene({
     id: 'eta', title: 'Pompa verimi', speaker: '', music: 'act3', hud: 'light', step: 6,
-    holds: [8, 10, 11, 9],
+    holds: [8, 10, 11],
+    chain: [1],
     notes: [
       'Pompayı çalıştıran enerji bir zincirden geçer: şebekeden gelen elektrik motorda mil gücüne, mil gücü pompada suyun (akışkanın) enerjisine dönüşür. Her dönüşümde enerjinin bir kısmı ısıya gider; bu yüzden her halkanın bir verimi vardır. Bu örnekte verimler ele alınmıyor, o yüzden şeritlerin üzerinde sayı yok.',
       `Çengel Denk. 7-49: Ẇ_pompa = V̇·ΔP = ṁΔP/ρ. Bu, suyun ${R.NL} sıradan geçerken kaybettiği basıncı geri vermek için akışkana her saniye verilmesi gereken enerjidir; yani zincirin yalnız son halkası. Formülde η yok: bulduğumuz ${kW(R.W)} kW akışkana verilen (faydalı, hidrolik) güçtür.`,
       'Mil ya da elektrik gücü istendiğinde zincirde bir halka geri gidilir ve verimle bölünür: Ẇ_mil = V̇ΔP/η. Kitap bu durumda verimi açıkça verir; örneğin Problem 8-65\'te "overall fan efficiency of 55 percent" yazar. Pompa gerçekte her zaman V̇ΔP\'den fazla güç çeker; aradaki fark ısıya gider.',
-      'Genel kural: önce sorunun hangi gücü istediğine bak. Akışkana verilen güç sorulduysa Ẇ = V̇ΔP; mil gücü sorulduysa Ẇ_mil = V̇ΔP/η_pompa; şebekeden çekilen elektrik sorulduysa motor verimiyle de bölünür.',
     ],
     build(root, k) {
       const { gsap } = k;
@@ -55,15 +55,6 @@
         .s-eta .rule sub { font-size: .46em; vertical-align: -.32em; }
         .s-eta .r1 { top: 700px; } .s-eta .r2 { top: 842px; }
         .s-eta .r2 .v { font-size: 44px; color: var(--ok); font-weight: 600; }
-        .s-eta .sheet { left: 220px; top: 330px; width: 1500px; height: 440px; border-radius: 6px; transform: rotate(-1.2deg);
-          background: linear-gradient(90deg, transparent 128px, rgba(228,87,46,.55) 128px, rgba(228,87,46,.55) 131px, transparent 131px),
-                      repeating-linear-gradient(180deg, transparent 0 68px, rgba(46,143,216,.28) 68px 70px), #FBF8F1;
-          box-shadow: 0 40px 80px rgba(0,0,0,.55); }
-        .s-eta .sheet > * { position: absolute; }
-        .s-eta .sheet .sh { left: 160px; top: 30px; font: 600 18px/1 var(--mono); letter-spacing: .14em; color: #8A847A; text-transform: uppercase; }
-        .s-eta .ink { color: #1C3A8C; font: italic 500 56px/1 var(--display); font-variation-settings: 'SOFT' 100, 'WONK' 1; white-space: nowrap; }
-        .s-eta .ink .ch, .s-eta .ink .od { will-change: opacity; }
-        .s-eta .ink .gr { color: #0F7A52; }
       `;
 
       // ---------- wipe-in background (covers the previous scene by b0)
@@ -159,7 +150,6 @@
       const cap0 = k.el('div', 'cap light cap0', root, 'Her halkada enerjinin bir kısmı ısıya gider; her dönüşümün bir verimi vardır.');
       const h1 = Kit.headline(k, root, '{power}Denk. 7-49{/} yalnız son halkayı ölçer', { x: 120, y: 104, size: 62, width: 1500, cls: 'light' });
       const h2 = Kit.headline(k, root, 'Mil gücü istenirse: η ile böl', { x: 120, y: 104, size: 62, width: 900, cls: 'light' });
-      const h3 = Kit.headline(k, root, 'Genel kural: {ok}hangi güç soruluyor?{/}', { x: 120, y: 104, size: 62, width: 1500, cls: 'light' });
 
       const eq = k.el('div', 'eq', root, `<span class="t power"><span class="od">W</span><sub>pompa</sub></span><span class="t">=</span><span class="t water"><span class="od">V</span><i class="tag lo">hacimsel debi</i></span><span class="t">·</span><span class="t press">ΔP<i class="tag">${R.NL} sıranın kaybı</i></span><span class="t">=</span><span class="t"><span class="water"><span class="od">m</span></span><span class="press">ΔP</span>/ρ<i class="tag">aynı güç</i></span><span class="t res">≈ ${kW(R.W)} kW<i class="tag">akışkana verilen</i></span>`);
       const terms = [...eq.querySelectorAll('.t')];
@@ -178,24 +168,6 @@
       const r1 = k.el('div', 'rule r1', root, `<span class="lab"><span style="text-transform:none">η</span> verilirse</span><span class="v power"><span class="od">W</span><sub>mil</sub> = <span class="od">V</span>ΔP / η</span>`);
       const r2 = k.el('div', 'rule r2', root, `<span class="lab"><span style="text-transform:none">η</span> verilmezse (bizim soru)</span><span class="v">sorulan = akışkan gücü</span>`);
 
-      const sheet = k.el('div', 'sheet', root, '<div class="sh">kural · pompa gücü</div>');
-      const ink1 = k.el('div', 'ink', sheet, 'Akışkan gücü:&nbsp; <span class="od">W</span> = <span class="od">V</span>ΔP');
-      Object.assign(ink1.style, { left: '160px', top: '106px' });
-      const ink2 = k.el('div', 'ink', sheet, 'Mil gücü:&nbsp; <span class="od">W</span><sub>mil</sub> = <span class="od">V</span>ΔP / η <span class="gr">(Denk. 7-49)</span>');
-      Object.assign(ink2.style, { left: '160px', top: '246px' });
-      const inkChars = (el) => Kit.chars(el).map((c) => (c.parentElement.classList.contains('od') ? c.parentElement : c));
-      const c1 = inkChars(ink1), c2 = inkChars(ink2);
-      const chk = k.svg(`<svg viewBox="0 0 160 160"><circle class="cc" cx="80" cy="80" r="66" fill="none" stroke="#0F9E6A" stroke-width="6" stroke-linecap="round" opacity=".5"/>
-          <path class="ck" d="M44,84 L70,110 L120,50" fill="none" stroke="#0F9E6A" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`, sheet);
-      Object.assign(chk.parentNode.style, { left: (160 + ink2.offsetWidth + 30) + 'px', top: '196px', width: '160px', height: '160px', right: 'auto', bottom: 'auto' });
-
-      const write = (chars, at, per = 0.03) => {
-        chars.forEach((s, i) => { s.style.transform = `translateY(${((i * 37) % 7) - 3}px) rotate(${((i * 53) % 9) - 4}deg)`; });
-        tl.fromTo(chars, { opacity: 0 }, { opacity: 1, duration: 0.05, stagger: per, ease: 'none' }, at);
-        tl.to(chars, { y: 0, rotate: 0, duration: 0.3, stagger: per, ease: 'back.out(2)' }, at);
-        return at + chars.length * per;
-      };
-
       // ================= timeline
       // b0 — wipe in, Sankey builds link by link
       tl.fromTo(bg, { x: -2450 }, { x: 0, duration: 1.05, ease: 'power3.inOut' }, 0);
@@ -204,8 +176,8 @@
       tl.fromTo(kick, { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.6, ease: 'expo.out' }, 0.75);
       Kit.rise(tl, h0.words, 0.8);
       tl.fromTo(cap0, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out' }, 1.5);
-      tl.set([h1.words, h2.words, h3.words], { yPercent: 115 }, 0);
-      tl.set([eq, chip, cap1, book, r1, r2, sheet, ar], { opacity: 0 }, 0);
+      tl.set([h1.words, h2.words], { yPercent: 115 }, 0);
+      tl.set([eq, chip, cap1, book, r1, r2, ar], { opacity: 0 }, 0);
       tl.set([q('.brk'), q('.brt'), q('.arc'), q('.ah'), q('.at')], { opacity: 0 }, 0);
       tl.set([q('.stkA'), q('.stkB'), q('.lstk'), q('.htx'), ...rls, q('.rods')], { opacity: 0 }, 0);
       const pop = (el, at) => tl.fromTo(el, { scale: 0, opacity: 0, transformOrigin: '50% 50%' }, { scale: 1, opacity: 1, duration: 0.6, ease: 'back.out(2.2)' }, at);
@@ -284,24 +256,6 @@
       tl.call(k.sfx('pop', { gain: 0.5 }), null, B1 + 4.1);
       tl.addLabel('b2', B1 + 5.1);
 
-      // b3 — one line on the paper, green check
-      const B2 = B1 + 5.1;
-      Kit.sink(tl, h2.words, B2 + 0.05);
-      tl.to([book, ar, r1, r2], { opacity: 0, y: 30, duration: 0.5, ease: 'power2.in', stagger: 0.04 }, B2 + 0.05);
-      tl.to(world, { opacity: 0.1, y: -40, duration: 1.0, ease: 'power2.inOut' }, B2 + 0.2);
-      Kit.rise(tl, h3.words, B2 + 0.6);
-      tl.call(k.source('Çengel & Ghajar, Denk. 7-49'), null, B2 + 0.6);
-      tl.fromTo(sheet, { opacity: 0, y: 260, rotate: 4 }, { opacity: 1, y: 0, rotate: -1.2, duration: 1.0, ease: 'expo.out' }, B2 + 0.45);
-      tl.call(k.sfx('flap', { gain: 0.6, rate: 0.9 }), null, B2 + 0.5);
-      let tw = write(c1, B2 + 1.4, 0.04);
-      tl.call(k.sfx('scribble', { gain: 0.55 }), null, B2 + 1.4);
-      tw = write(c2, tw + 0.15, 0.03);
-      tl.call(k.sfx('scribble', { gain: 0.5, rate: 0.9 }), null, tw - 1.0);
-      Kit.draw(tl, chk.querySelector('.ck'), tw + 0.2, 0.45, 'power2.out');
-      Kit.draw(tl, chk.querySelector('.cc'), tw + 0.25, 0.55, 'power2.out');
-      tl.fromTo(chk, { scale: 1.4, transformOrigin: '50% 50%' }, { scale: 1, duration: 0.5, ease: 'back.out(2)' }, tw + 0.2);
-      tl.call(k.sfx('stamp', { gain: 0.7 }), null, tw + 0.25);
-      tl.addLabel('b3', tw + 1.1);
       tl.call(k.source(''), null, 0.01);
 
       return {

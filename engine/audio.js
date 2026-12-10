@@ -5,7 +5,9 @@
   const SFX = ['screech', 'sparks', 'whoosh', 'thud', 'slam', 'stamp', 'splash', 'bubbles', 'flap', 'pop',
     'tick', 'whistle', 'crack', 'rise', 'drop', 'swell', 'scribble', 'rewind', 'click', 'boing', 'hum', 'shimmer'];
   const MUSIC = ['act1', 'act2', 'act3', 'end'];
-  let ctx = null, master, musicBus, sfxBus, muted = false, curMusic = null, curName = null;
+  // Sound starts OFF (muted); the first-scene button or M turns it on.
+  let ctx = null, master, musicBus, sfxBus, muted = true, curMusic = null, curName = null;
+  const listeners = [];
   const buf = {};
   window.__audioLog = [];
 
@@ -22,7 +24,7 @@
   function unlock() {
     if (RENDER || ctx) { if (ctx && ctx.state === 'suspended') ctx.resume(); return; }
     ctx = new (window.AudioContext || window.webkitAudioContext)();
-    master = ctx.createGain(); master.gain.value = 0.9; master.connect(ctx.destination);
+    master = ctx.createGain(); master.gain.value = muted ? 0 : 0.9; master.connect(ctx.destination);
     musicBus = ctx.createGain(); musicBus.gain.value = 0.32; musicBus.connect(master);
     sfxBus = ctx.createGain(); sfxBus.gain.value = 0.85; sfxBus.connect(master);
     SFX.forEach((n) => load(n, 'sfx')); MUSIC.forEach((n) => load(n, 'music'));
@@ -52,6 +54,14 @@
     };
     buf[name] ? start() : load(name, 'music').then(start);
   }
-  function toggleMute() { muted = !muted; if (master) master.gain.value = muted ? 0 : 0.9; }
-  window.Audio2 = { unlock, sfx, music, toggleMute };
+  function setMuted(m) {
+    muted = !!m;
+    if (!muted) unlock();
+    if (master) master.gain.value = muted ? 0 : 0.9;
+    listeners.forEach((f) => f(muted));
+  }
+  const toggleMute = () => setMuted(!muted);
+  const isMuted = () => muted;
+  const onMute = (f) => listeners.push(f);
+  window.Audio2 = { unlock, sfx, music, toggleMute, setMuted, isMuted, onMute };
 })();

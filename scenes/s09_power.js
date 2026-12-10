@@ -11,6 +11,7 @@
   Deck.scene({
     id: 'power', title: 'Adım 6 · Ẇ', speaker: '', music: 'act3', hud: 'light', step: 6,
     holds: [10, 9, 8, 10],
+    chain: [0, 2],
     notes: [
       `Pompanın ne yaptığını görmek için onu kanaldaki suyu iten bir piston gibi düşünelim. Kanalın ön kesiti A = S_T · L = ${Kit.tr(G.ST, 2)} · ${Kit.tr(G.L)} = ${Kit.tr(Dv.area, 2)} m². Piston suyu ΔP = ${Kit.tr(R.dP)} Pa ile itiyorsa yüzüne etkiyen kuvvet F = ΔP · A ≈ ${Kit.tr(F)} N olur. Bu, yaklaşık ${Kit.tr(KG)} kg'lık bir kütlenin ağırlığına eşit (F/g): pistonu ipe asılı böyle bir ağırlık çekiyor gibi düşünebilirsin.`,
       `Güç, birim zamanda yapılan iştir: kuvvet × hız. Ağırlık V = ${Kit.tr(G.V, 1)} m/s ile inerken pistonu da aynı hızla iter; güç F · V = ΔP · A · V olur. A · V çarpımı kanaldan saniyede geçen su hacmidir, yani hacimsel debi V̇. Böylece Ẇ = ΔP · V̇.`,

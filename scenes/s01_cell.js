@@ -12,6 +12,7 @@
   Deck.scene({
     id: 'cell', title: 'Hesap tek bir kanal için', speaker: '', music: 'act1', hud: 'light', step: 0,
     holds: [7, 9, 11],
+    chain: [0],
     notes: [
       `Önce gerçek düzeneğe bakalım. Demet ${fT(cm(G.D))} cm çaplı, ${fT(G.L)} m boyunda çubuklardan oluşuyor; çubuk yüzeyleri ${fT(G.Ts)} °C'de tutuluyor. Su soldan ${fT(G.Ti)} °C'de ve ${fT(G.V, 1)} m/s hızla giriyor, çubukların arasından geçerken ısınıyor. Çizimde düşey ölçek sıkıştırıldı: gerçekte bir çubuk, çapının ${fT(G.L / G.D)} katı uzunluğunda.`,
       `Demeti üstten görünce düzen ortaya çıkar: akışa dik yönde çubuk merkezleri arası S_T = ${fT(cm(G.ST))} cm, akış yönünde S_L = ${fT(cm(G.SL))} cm, çap D = ${fT(cm(G.D))} cm. Dizilim sıralı (in-line): her çubuk bir öncekinin tam arkasında durur. Kitabın grafikleri bu aralıkları çapa bölerek kullanır: P_T = S_T/D = ${fT(G.ST / G.D)}, P_L = S_L/D = ${fT(G.SL / G.D)}. Bu iki oran f ve χ okumalarında yeniden karşımıza çıkacak.`,

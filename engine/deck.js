@@ -5,6 +5,8 @@
  *     id, title, speaker, music, hud: 'light'|'dark',
  *     notes: [string per beat],            // beat 0 = after entrance
  *     holds: [seconds per beat]            // only used by auto/render mode (default 3)
+ *     chain: [beat indices]                // after these beats finish, the next beat follows by itself after DWELL s
+ *                                          // (one click plays a short run of beats; never crosses a scene, never autoplays the deck)
  *     build(root, k) -> { tl, ambient?(t, k), dispose?() }
  *   })
  *   tl: paused GSAP timeline. Labels 'b0','b1',... mark the END of each beat.
@@ -17,12 +19,34 @@
   const defs = [];
   const qs = new URLSearchParams(location.search);
   const RENDER = qs.has('render');
+  // Global playback speed for every beat timeline (motions unchanged, only faster). ?speed=1 restores the authored pace.
+  const SPEED = (() => { const v = parseFloat(qs.get('speed')); return v >= 0.25 && v <= 4 ? v : 1.2; })();
+  const DWELL = 2.5; // seconds a chained beat rests before the next one starts (reading time)
   if (RENDER) document.documentElement.classList.add('render');
   const stage = document.getElementById('stage');
   const layer = document.getElementById('scenes');
   const hud = { n: document.getElementById('hud-n'), src: document.getElementById('hud-src'),
                 notes: document.getElementById('notes'), bar: document.getElementById('hud-bar') };
   let cur = null, prev = null, dir = 1, clock0 = performance.now() / 1000;
+
+  // ---------- sound button (scene 0 only; sound is off by default, see audio.js)
+  const SPK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>' +
+    '<path class="w1" d="M16.5 8.5a5 5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<path class="w2" d="M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
+    '<path class="x" d="M16 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+  const snd = document.createElement('button');
+  snd.id = 'snd'; snd.type = 'button';
+  stage.appendChild(snd);
+  const paintSnd = (m) => {
+    snd.classList.toggle('unmuted', !m);
+    snd.setAttribute('aria-pressed', String(!m));
+    snd.innerHTML = SPK + `<span>${m ? 'Sesi aç' : 'Ses açık'}</span>`;
+  };
+  paintSnd(Audio2.isMuted());
+  Audio2.onMute(paintSnd);
+  snd.addEventListener('click', (e) => { e.stopPropagation(); Audio2.toggleMute(); snd.blur(); });
+  snd.addEventListener('keydown', (e) => e.preventDefault()); // Space/Enter on the focused button must not double-fire
+  const showSnd = (i) => snd.classList.toggle('off', RENDER || i !== 0);
   const chan = 'BroadcastChannel' in window ? new BroadcastChannel('me351-deck') : null;
 
   // ---------- stage fit
@@ -144,13 +168,28 @@
   }
   function unmount(s) {
     if (!s) return;
+    clearPend(s);
     s.tl.kill(); s.inst.dispose && s.inst.dispose();
     s.root.remove();
   }
   const now = () => (RENDER ? Deck.rclock : performance.now() / 1000);
 
+  // ---------- beat playback (SPEED) + chains
+  function clearPend(s) { if (s && s.pend) { s.pend.kill(); s.pend = null; } }
+  function chainOn(s) {
+    if (s !== cur || dir < 0 || RENDER) return;
+    if ((s.def.chain || []).includes(s.beat) && s.beat < s.labels.length - 1)
+      s.pend = gsap.delayedCall(DWELL, () => { s.pend = null; if (s === cur) advance(); });
+  }
+  function playTo(s, label, onDone) {
+    s.tw = s.tl.tweenTo(label, { ease: 'none', onComplete: () => { if (onDone) onDone(); chainOn(s); } });
+    s.tw.timeScale(SPEED);
+  }
+  function advance() { clearPend(cur); cur.beat++; playTo(cur, cur.labels[cur.beat]); sync(); }
+
   function enter(i, atEnd = false) {
     if (i < 0 || i >= defs.length) return;
+    clearPend(cur);
     if (prev) unmount(prev);
     prev = cur;
     cur = mount(i);
@@ -166,27 +205,26 @@
     }
     cur.beat = 0;
     const p = prev;
-    cur.tw = cur.tl.tweenTo('b0', { ease: 'none', onComplete: () => { if (p && p === prev) { unmount(prev); prev = null; } } });
+    playTo(cur, 'b0', () => { if (p && p === prev) { unmount(prev); prev = null; } });
     sync();
   }
 
   function next() {
     dir = 1;
     if (!cur) return enter(0);
-    if (cur.tw && cur.tw.isActive()) { cur.tw.timeScale(3); return; } // impatient click: finish the beat 3x faster
-    if (cur.beat < cur.labels.length - 1) {
-      cur.beat++;
-      cur.tw = cur.tl.tweenTo(cur.labels[cur.beat], { ease: 'none' });
-      sync();
-    } else enter(cur.i + 1);
+    if (cur.pend) return advance();                                                   // click during a chain rest: go on now
+    if (cur.tw && cur.tw.isActive()) { cur.tw.timeScale(3 * SPEED); return; }          // impatient click: finish the beat 3x faster
+    if (cur.beat < cur.labels.length - 1) advance();
+    else enter(cur.i + 1);
   }
   function back() {
     dir = -1;
     if (!cur) return;
+    clearPend(cur);
     if (cur.beat > 0) {
       cur.beat--;
       cur.tw = cur.tl.tweenTo(cur.labels[cur.beat], { ease: 'none' });
-      cur.tw.timeScale(2.4);
+      cur.tw.timeScale(2.4 * SPEED);
       sync();
     } else if (cur.i > 0) enter(cur.i - 1, true);
   }
@@ -204,6 +242,7 @@
 
   function sync() {
     if (!cur) return;
+    showSnd(cur.i);
     hud.n.textContent = String(cur.i).padStart(2, '0') + ' / ' + String(defs.length - 1).padStart(2, '0');
     hud.bar.style.setProperty('--p', (cur.i + (cur.beat + 1) / Math.max(1, cur.labels.length)) / defs.length);
     const note = (cur.def.notes || [])[cur.beat] || '';
@@ -246,14 +285,16 @@
     defs.forEach((def, i) => {
       const nb = def._nb;
       for (let b = 0; b < nb; b++) {
-        segs.push({ i, b, start: t, play: def._dur[b], hold: (def.holds || [])[b] ?? 3 });
-        t += def._dur[b] + ((def.holds || [])[b] ?? 3);
+        const play = def._dur[b] / SPEED;
+        const hold = (def.chain || []).includes(b) && b < nb - 1 ? DWELL : ((def.holds || [])[b] ?? 3);
+        segs.push({ i, b, start: t, play, hold });
+        t += play + hold;
       }
     });
     return { segs, total: t };
   }
   const Deck = {
-    W, H, scale: 1, rclock: 0, defs, RENDER,
+    W, H, scale: 1, rclock: 0, defs, RENDER, SPEED, DWELL,
     get dir() { return dir; },
     scene(def) { defs.push(def); },
     start() {
@@ -284,7 +325,7 @@
         stage.dataset.hud = cur.def.hud || 'dark';
         Audio2.music(cur.def.music, T);
       }
-      const local = (seg.b ? cur.tl.labels[cur.labels[seg.b - 1]] : 0) + Math.min(T - seg.start, seg.play);
+      const local = (seg.b ? cur.tl.labels[cur.labels[seg.b - 1]] : 0) + Math.min(T - seg.start, seg.play) * SPEED;
       cur.beat = seg.b;
       cur.tl.seek(local, false);
       if (seg.b > 0 && prev) { unmount(prev); prev = null; }

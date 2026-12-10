@@ -40,12 +40,12 @@
 
   Deck.scene({
     id: 'chart', title: 'Adım 3 · f (sürtünme faktörü)', speaker: '', music: 'act2', hud: 'dark', step: 3,
-    holds: [7, 9, 12, 9],
+    holds: [7, 9, 12],
+    chain: [0],
     notes: [
       `Bir sıranın ${Kit.tr(R.q_dyn)} Pa'lık dinamik basınçtan ne kadarını yediğini f söyler. f'yi formülle hesaplamıyoruz; kitabın Şekil 7-27a grafiğinden okuyoruz. Bu grafik kare sıralı demetler (S_T = S_L) için çizilmiştir ve her eğri bir P_L = S_L/D değerine aittir. İki eksen de logaritmiktir: her kalın çizgi 10 kat demektir. Ekrandaki eğriler kitabın vektör çiziminden sayısallaştırılmış gerçek eğrilerdir.`,
       `Adım 2'de bulduğumuz Re = ${Kit.tr(C.Re)} grafikte hangi dikey çizgide okuyacağımızı seçer. Bu çizgi beş eğriyi keser: ${KEYS.map((k) => `P_L = ${plTxt(k)} için f = ${Kit.tr(C.f_all[k], 3)}`).join('; ')}. P_L büyüdükçe sıralar birbirinden uzaklaşır ve f küçülür: bir sıranın kestiği "vergi" azalır.`,
       `Bizim demette P_L = S_L/D = ${Kit.tr(G.SL * 100)} cm / ${Kit.tr(G.D * 100)} cm = ${Kit.tr(P_L)}; kitaptaki son eğri ise ${Kit.tr(P_LAST, 1)}. Grafiğin dışına taştık. Çözüm: beş okumayı P_L'ye karşı log-log çizip uzatmak (log-log'da doğru = kuvvet yasası). A eğimi kitabın kendi Örnek 7-7 adımından gelir (kitap da S_L/D = ${Kit.tr(EX77.PL, 2)}'te eğri dışında f = ${Kit.tr(EX77.f, 2)} okur): ${Kit.tr(C.slope_A, 3)} → f = ${Kit.tr(C.f4_A, 3)}. B eğimi bu grafiğin 2,5→3,0 aralığından: ${Kit.tr(C.slope_B, 2)} → f = ${Kit.tr(C.f4_B, 3)}. İkisinin ortalaması f ≈ ${Kit.tr(C.f4, 2)}.`,
-      `Başka bir yol: P_L = ${Kit.tr(P_L)} için doğrudan basılı son eğriyi (${Kit.tr(P_LAST, 1)}) kullanmak → f ≈ ${Kit.tr(R.f_P3, 2)}. Bu daha büyük, temkinli bir değerdir. Güven sahnesinde etkisini göreceğiz (ΔP ≈ ${Kit.tr(R.dP_P3 / 1000, 1)} kPa). Kağıtta ana çözüm f = ${Kit.tr(C.f4, 2)}; alternatif bir "Not:" satırında.`,
     ],
     build(root, k) {
       const { gsap } = k;
@@ -307,13 +307,11 @@
         hl('Kitabın gerçek eğrileri: f, Re ve P<sub>L</sub>\'ye bağlı'),
         hl(`Re = ${Kit.tr(C.Re)} çizgisi beş eğriyi keser`),
         hl(`P<sub>L</sub> = ${Kit.tr(P_L)} kitapta yok: köprüyü biz kurarız`),
-        hl(`Alternatif: basılı ${Kit.tr(P_LAST, 1)} eğrisi → f = ${Kit.tr(R.f_P3, 2)}`),
       ];
       const CAP = [
         `Çengel Şekil 7-27a, kare sıralı demet. Her eğri bir P<sub>L</sub> = S<sub>L</sub>/D değeri; iki eksen de logaritmik.`,
         `Her kesişim, o P<sub>L</sub> için bir sıranın f'si. Sıralar seyreldikçe (P<sub>L</sub> ↑) f küçülür.`,
         `Okumaları P<sub>L</sub>'ye karşı log-log çiz; ${Kit.tr(P_LAST, 1)}'dan ${Kit.tr(P_L)}'e iki eğimle uzat, ortalamayı al.`,
-        `Daha büyük, temkinli bir okuma. Etkisini güven sahnesinde göreceğiz; ana çözüm f ≈ ${Kit.tr(C.f4, 2)}.`,
       ].map((h) => k.el('div', 'cap', sheet, h));
 
       // ---------- proxies
@@ -447,20 +445,6 @@
       tl.call(k.source('Çengel & Ghajar, Şekil 7-27a ve Örnek 7-7 · uzatma: data/num.js'), null, B1 + 3.0);
       tl.addLabel('b2', B1 + 9.0);
 
-      // ================= b3: ghost alternative — printed 3,0 curve used as-is → f = 0,17
-      const B2 = B1 + 9.0;
-      Kit.sink(tl, H[2].words, B2);
-      tl.to(CAP[2], { opacity: 0, duration: 0.3 }, B2);
-      tl.to(ex77, { opacity: 0.4, duration: 0.4 }, B2);
-      Kit.rise(tl, H[3].words, B2 + 0.35);
-      tl.to(CAP[3], { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, B2 + 0.9);
-      tl.fromTo(glow3, { opacity: 0 }, { opacity: 0.55, duration: 0.6, ease: 'power2.out' }, B2 + 0.4);
-      tl.to(ghost, { opacity: 1, duration: 0.2 }, B2 + 0.7);
-      tl.to(st, { G: 1, duration: 0.8, ease: 'power2.inOut', onUpdate: setBr }, B2 + 0.7);
-      tl.fromTo(gc, { opacity: 0, scale: 0.4, svgOrigin: `${pG.x} ${pG.y}` }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(2)' }, B2 + 1.4);
-      tl.call(k.sfx('shimmer', { gain: 0.45 }), null, B2 + 1.4);
-      tl.call(k.source('Çengel & Ghajar, Şekil 7-27a · alternatif okuma'), null, B2 + 0.4);
-      tl.addLabel('b3', B2 + 2.8);
 
       return {
         tl,

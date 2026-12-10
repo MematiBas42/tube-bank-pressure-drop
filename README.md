@@ -49,15 +49,21 @@ GSAP is loaded from jsDelivr, so the first load needs network access. Serve over
 
 | Key | Action |
 |---|---|
-| → / Space / Enter / PageDown | next beat |
+| → / Space / Enter / PageDown | next beat (a click during a beat finishes it 3× faster) |
 | ← / Backspace / PageUp | back |
 | F | fullscreen |
 | P | open the presenter window (`presenter.html`: timer, notes, next note; its keys also drive the deck) |
 | N | show the explanatory notes |
-| M | mute |
+| M | sound on/off (sound starts **off**; the first scene also shows a “Sesi aç” button that hides after scene 0) |
 | B | black screen |
 | G | go to scene number |
 | `#scene.beat` in the URL | jump straight to a beat, e.g. `index.html#6.2` |
+
+## Pace
+
+- Every beat timeline plays at **1.2×** the authored speed (`SPEED` in `engine/deck.js`); add `?speed=1` to the URL for the original pace (accepted range 0.25–4).
+- A scene can list `chain: [beat, …]`: after such a beat ends, the next beat starts on its own after a 2.5 s rest (`DWELL`). One click therefore plays a short run of related beats; chains never cross a scene, so the talk never advances by itself. 45 beats need 29 clicks.
+- Render/auto plan (`?render`, used by the video and check tools): about 8.6 min, against 11.3 min before.
 
 ## Build the single-file version
 
@@ -69,6 +75,7 @@ This inlines scripts, styles, fonts, audio and images into one HTML file that wo
 
 Optional tools (not needed to run the talk):
 
+- `tools/test_engine.js`: engine behaviour test (sound default off, first-scene sound button, speed, chains); run it against the served deck or the single-file build.
 - `tools/render_mp4.js`, `sceneshot.js`, `shot.js`, `seams.js`, `show_check.js`, `perf.js`, `framecost.js`, `bundle_check.js`: deterministic frame capture, video rendering and checks with Playwright. Set `PLAYWRIGHT_CORE` (path to `playwright-core`) and optionally `CHROME_PATH`; they expect the static server on port 8471.
 - `tools/make_audio.py`, `tools/mix_audio.py`: audio synthesis and mixdown (numpy, scipy, pillow, ffmpeg).
 

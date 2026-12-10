@@ -9,6 +9,7 @@
   Deck.scene({
     id: 'staircase', title: 'Her sıra bir basamak', speaker: '', music: 'act1', hud: 'light', step: 0,
     holds: [7, 8, 11],
+    chain: [0],
     notes: [
       'Şimdi bir su parçacığını kanal boyunca izleyip basıncını alttaki grafiğe yazalım. Parçacık bir sıranın iki çubuğu arasındaki geçitten geçerken hızlanır ve basıncı keskin biçimde düşer; çubuğun arkasında kısmen toparlanır ama hiçbir zaman bir önceki seviyeye dönmez. Sonuç bir testere dişi: her sıra sonunda basınç bir öncekinden biraz daha düşük.',
       'Dişlerin içindeki ayrıntıyı ortalarsak geriye bir merdiven kalır. Bütün sıralar aynı geometriye sahip ve su her sırada aynı hızla geçiyor; bu yüzden her basamak aynı yükseklikte. Bu yükseklik, yani bir sıranın kaybı, şimdilik soru işareti: değerini 5. adımda hesaplayacağız.',

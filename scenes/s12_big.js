@@ -10,6 +10,7 @@
   Deck.scene({
     id: 'big', title: 'Büyük resim', speaker: '', music: 'end', hud: 'light', step: 7,
     holds: [9, 11, 14],
+    chain: [1],
     notes: [
       `Aynı demet suya ısı veriyor: q = ṁ·c_p·ΔT = ${tr(R.mdot, 1)} · ${tr(G.cp)} · ${dT} ≈ ${MW(R.q)} MW. Pompanın suya verdiği güç ise yalnız ${kW(R.W)} kW; oran yaklaşık ${tr(ratio)}. Kareler alanla orantılı çizildi: küçük altın kare pompa gücü, dev turuncu kare ısı yükü. Yani suyu demetten geçirmenin bedeli, taşınan ısının yanında çok küçüktür.`,
       `Bütün yöntem tek bir zincir: geçitteki en yüksek hız V_max = ${tr(R.Vmax, 1)} m/s; onunla Re ≈ ${tr(Math.round(R.Re / 10) * 10)} ve dinamik basınç ρV²max/2 ≈ ${tr(R.q_dyn)} Pa. Re ile grafikten f ≈ ${tr(R.f, 2)} ve düzeltme χ ≈ ${tr(R.chi, 2)} okunur; bir sıranın kaybı ≈ ${tr(Dv.perRow)} Pa. ${R.NL} sırayla ΔP ≈ ${kPa(R.dP)} kPa; hacimsel debi ${tr(R.Vdot, 3)} m³/s ile Ẇ = V̇·ΔP ≈ ${kW(R.W)} kW.`,

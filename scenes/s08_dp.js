@@ -9,6 +9,7 @@
   Deck.scene({
     id: 'dp', title: 'Adım 5 · ΔP', speaker: '', music: 'act2', hud: 'light', step: 5,
     holds: [8, 9, 9, 10],
+    chain: [1],
     notes: [
       `Önceki dört adımda bulduğumuz her şey tek bir denklemde birleşiyor: ΔP = N_L · f · χ · ρV²max/2. N_L = ${R.NL} ısı transferi hesabından, f = ${Kit.tr(R.f, 2)} Şekil 7-27a grafiğinden (P_L = 4'e uzatılmış okuma), χ = ${Kit.tr(R.chi, 2)} aynı şeklin içindeki inset'ten, ρV²max/2 = ${Kit.tr(R.q_dyn, 1)} Pa ise adım 2'de hesapladığımız dinamik basınç. Burada yeni bir fizik yok; parçaları yerine koyup çarpıyoruz.`,
       `Denklemi iki parçada oku: f · χ · ρV²max/2 bir sıranın kaybı, N_L ise sıra sayısı. ${Kit.tr(R.f, 2)} · ${Kit.tr(R.chi, 2)} · ${Kit.tr(R.q_dyn, 1)} ≈ ${Kit.tr(Dv.perRow)} Pa: su bir sıra çubuğu geçerken basıncından yaklaşık ${Kit.tr(Dv.perRow)} Pa kaybeder. f·χ ≈ ${Kit.tr(R.f * R.chi, 2)} olduğu için her sıra, suyun ${Kit.tr(R.q_dyn)} Pa'lık dinamik basıncının kabaca %${Kit.tr(R.f * R.chi * 100)}'ini "vergi" olarak keser.`,

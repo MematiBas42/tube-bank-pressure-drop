@@ -16,6 +16,7 @@
   Deck.scene({
     id: 'currency', title: 'Adım 2 · ρV²/2 ve Re', speaker: '', music: 'act2', hud: 'light', step: 2,
     holds: [7, 8, 8, 9, 9],
+    chain: [0, 3],
     notes: [
       `Adım 2'nin ilk yarısı: dinamik basınç ρV²max/2. Su özellikleri ortalama sıcaklıkta alınır: giriş ${G.Ti} °C, çıkış ${G.Te} °C → (${G.Ti} + ${G.Te})/2 = ${G.Tm} °C; bu sıcaklıkta ρ = ${sRho} kg/m³. Adım 1'deki V_max = ${sVm} m/s ile ρV²max/2 = ${sRho}·${sVm}²/2 ≈ ${sQ} Pa. Bu sayı ΔP hesabının "para birimi": sonunda ΔP'yi bu birimin kaç katı olduğu şeklinde bulacağız.`,
       `${sQ} Pa'nın fiziksel anlamı: Pa = N/m²; pay ve paydayı metreyle çarparsak N·m/m³ = J/m³ olur. Yani basınç aynı zamanda birim hacim başına enerjidir. 1 m³ su V_max hızıyla akarken ½ρV² = ${sQ} J hareket (kinetik) enerjisi taşır; dinamik basınç bu enerjinin yoğunluğudur.`,

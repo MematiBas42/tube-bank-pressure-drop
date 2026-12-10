@@ -22,6 +22,7 @@
   Deck.scene({
     id: 'vmax', title: 'Adım 1 · V_max', speaker: '', music: 'act2', hud: 'light', step: 1,
     holds: [7, 10, 9],
+    chain: [0],
     notes: [
       `Demete akış yönüne dik bir kesitten (üstten) bakıyoruz. Her kanalın genişliği S_T = ${sST} cm; ama kanalın iki kenarında birer çubuk var, bu yüzden çubukların hizasında suya yalnız S_T − D = ${sST} − ${sD} = ${sGap} cm'lik bir geçit kalıyor. Mavi şerit tek bir kanalın taşıdığı suyu gösteriyor: genişliği ${sST} cm'den ${sGap} cm'ye iniyor, sonra tekrar açılıyor.`,
       `Su sıkıştırılamaz; bir kanaldan birim derinlik başına geçen debi her kesitte aynıdır: V·S_T = V_max·(S_T − D). Sayılarla: ${sV}·${sST} = V_max·${sGap} → V_max = ${sV}·${sST}/${sGap} = ${sVm} m/s. Kesit ${sST}/${sGap} = ${sRat} kat daraldığı için hız da ${sRat} kat artar. Altın dilim gerçek suyu, kesikli çizgi ise hiç daralmasa sabit V ile gidecek suyu gösterir: her geçitte altın dilim incelir ve öne fırlar.`,

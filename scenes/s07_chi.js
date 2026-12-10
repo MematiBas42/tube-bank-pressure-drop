@@ -34,6 +34,7 @@
   Deck.scene({
     id: 'chi', title: 'Adım 4 · χ (düzeltme katsayısı)', speaker: '', music: 'act2', hud: 'dark', step: 4,
     holds: [7, 9, 12, 9],
+    chain: [0, 2],
     notes: [
       `Şekil 7-27a'daki f eğrileri kare sıralı dizilim içindir: akışa dik aralık S_T ile akış yönündeki aralık S_L eşittir. Bizim demette S_T = ${Kit.tr(G.ST * 100)} cm, S_L = ${Kit.tr(G.SL * 100)} cm; hücre kare değil dikdörtgen. Kitap bu farkı ikinci bir katsayıyla, χ ile düzeltir: ΔP formülünde f ile çarpılır.`,
       `Düzeltme, x = (P_T − 1)/(P_L − 1) parametresine bağlıdır. P_T − 1 = (S_T − D)/D yanal boşluğun (iki çubuk arasındaki geçidin) çapa oranıdır, P_L − 1 = (S_L − D)/D boyuna boşluğun. Bizde x = (${Kit.tr(PT)} − 1)/(${Kit.tr(PL)} − 1) = ${Kit.tr(gapT)}/${Kit.tr(gapL)} ≈ ${Kit.tr(XR, 3)}. Kare dizilimde iki boşluk eşittir ve x = 1 olur.`,

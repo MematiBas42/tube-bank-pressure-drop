@@ -10,6 +10,7 @@
   Deck.scene({
     id: 'trust', title: 'Sonuç ne kadar sağlam?', speaker: '', music: 'act3', hud: 'light', step: 7,
     holds: [9, 10, 11],
+    chain: [1],
     notes: [
       `Bu yöntemde iki değer (f ve χ) grafikten gözle okunuyor, üstelik P_L = 4 için eğri dışına uzatma yapıyoruz. Okuma payı yüzünden sonuç yaklaşık ±%${bandPct} oynayabilir: ΔP ${kPa(R.dP_lo)}–${kPa(R.dP_hi)} kPa, Ẇ ${kW(R.W_lo)}–${kW(R.W_hi)} kW. Grafik okumalı bir yöntemde bu belirsizlik normaldir; önemli olan sonucun bu bandın neresinde durduğunu bilmek.`,
       `Grafikten bağımsız bir kontrol: Zukauskas–Ulinskas'ın Euler sayısı bağıntısı. Bu bağıntı sıra başına f·χ ≈ ${tr(Dv.zuk_perRow_fchi, 3)} veriyor; grafikten okuduğumuz f·χ = ${tr(R.f, 2)}·${tr(R.chi, 2)} ≈ ${tr(Dv.chart_perRow_fchi, 3)}. Fark yaklaşık %${diffPct}; bu yoldan ΔP ≈ ${kPa(Dv.dP_zuk)} kPa çıkar ve bandın tam ortasına düşer. İki bağımsız yol aynı yeri gösteriyorsa sonuca güvenebiliriz.`,

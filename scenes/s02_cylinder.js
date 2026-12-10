@@ -10,6 +10,7 @@
   Deck.scene({
     id: 'cylinder', title: 'Neden basınç düşer?', speaker: '', music: 'act1', hud: 'light', step: 0,
     holds: [6, 9, 9, 11],
+    chain: [0, 2],
     notes: [
       'Kanaldaki tek bir çubuğa üstten yakından bakıyoruz. Her çizgi bir su parçacığının kısa izi: çizgi uzun ve beyazsa parçacık hızlı, kısa ve koyu maviyse yavaş. Çubuğun tam önüne gelen parçacıklar fren yapar gibi yavaşlıyor; yanlardan geçenler ise hızlanıyor.',
       'Bir parçacığa küçük bir manometre takalım. Çubuğun tam önündeki durma noktasında hız sıfıra iner; parçacığın hareket enerjisi basınca dönüşür ve basınç yaklaşık ρV²/2 kadar yükselir. Parçacık çubuğun tepesine doğru kayarken hızlanır ve basıncı düşer: hız ile basınç birbirinin karşılığıdır (Bernoulli).',
